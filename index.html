@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kilo &amp; Bloom — Roastery (GA4 Enhanced Measurement Demo)</title>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-12M8LQ8L01"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-12M8LQ8L01');
+</script>
+
+<style>
+  :root{
+    --ink:#211a14;
+    --parchment:#f6ede1;
+    --bark:#5b4636;
+    --roast:#a9431e;
+    --gold:#c8952c;
+    --green:#4a5d3a;
+    --line:#d9c8ae;
+    --mono: 'Courier New', Courier, monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--parchment);
+    color:var(--ink);
+    font-family: Georgia, 'Times New Roman', serif;
+    line-height:1.6;
+  }
+  h1,h2,h3{
+    font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+    letter-spacing:.02em;
+    color:var(--bark);
+    margin-top:0;
+  }
+  a{color:var(--roast);}
+
+  /* ---------- Layout shell ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns: 1fr 320px;
+    min-height:100vh;
+  }
+  @media (max-width: 900px){
+    .shell{grid-template-columns: 1fr;}
+    .logpanel{order:2; max-height:340px;}
+  }
+
+  header.top{
+    grid-column:1/-1;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 32px;
+    background:var(--ink);
+    color:var(--parchment);
+    border-bottom:4px solid var(--roast);
+  }
+  header.top .brand{
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:1.4rem;
+    font-weight:bold;
+    letter-spacing:.06em;
+  }
+  header.top .brand span{color:var(--gold);}
+  nav.mainnav{display:flex; gap:4px; flex-wrap:wrap;}
+  nav.mainnav button{
+    background:none;
+    border:1px solid transparent;
+    color:var(--parchment);
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:.85rem;
+    padding:8px 12px;
+    cursor:pointer;
+    border-radius:3px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  nav.mainnav button:hover, nav.mainnav button.active{
+    border-color:var(--gold);
+    color:var(--gold);
+  }
+
+  main{
+    padding:40px 48px 100px;
+    max-width:760px;
+  }
+  section.page{display:none;}
+  section.page.active{display:block; animation:rise .35s ease;}
+  @keyframes rise{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-size:.75rem;
+    color:var(--roast);
+    font-family:'Trebuchet MS', sans-serif;
+    margin-bottom:6px;
+  }
+
+  .card{
+    background:#fffdf8;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:20px 22px;
+    margin:18px 0;
+  }
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media (max-width:600px){.grid-2{grid-template-columns:1fr;}}
+
+  .product{
+    display:flex; justify-content:space-between; align-items:center;
+    border-bottom:1px dashed var(--line);
+    padding:10px 0;
+  }
+  .product .price{color:var(--green); font-family:var(--mono);}
+
+  .filler{color:#6b5f4f; font-size:.95rem;}
+
+  button.btn, input[type=submit]{
+    background:var(--roast);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:4px;
+    font-family:'Trebuchet MS', sans-serif;
+    cursor:pointer;
+    font-size:.9rem;
+    letter-spacing:.03em;
+  }
+  button.btn:hover, input[type=submit]:hover{background:var(--bark);}
+
+  label{display:block; font-size:.8rem; margin:12px 0 4px; font-family:'Trebuchet MS', sans-serif; color:var(--bark);}
+  input[type=text], input[type=email], textarea, select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:4px;
+    font-family: Georgia, serif;
+    font-size:.95rem;
+    background:#fffdf8;
+  }
+  textarea{min-height:90px; resize:vertical;}
+
+  footer.bottom{
+    grid-column:1;
+    padding:24px 48px 60px;
+    font-size:.8rem;
+    color:#8a7c68;
+    border-top:1px solid var(--line);
+  }
+
+  /* End-of-page marker so we can reliably detect "true" scroll-to-bottom */
+  .scroll-end-marker{height:2px;}
+
+  .outbound-list a{display:block; margin:6px 0;}
+  .downloads a{
+    display:inline-block;
+    background:#efe3cf;
+    border:1px solid var(--line);
+    padding:8px 14px;
+    border-radius:4px;
+    margin:6px 8px 6px 0;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:.85rem;
+    text-decoration:none;
+    color:var(--bark);
+  }
+  .downloads a:hover{background:var(--gold); color:#fff;}
+
+  .video-wrap{position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:6px; border:1px solid var(--line);}
+  .video-wrap iframe{position:absolute; top:0; left:0; width:100%; height:100%; border:0;}
+
+  .search-result{padding:10px 0; border-bottom:1px dashed var(--line);}
+  .search-result .snippet{color:#6b5f4f; font-size:.9rem;}
+
+  /* ---------- Event log panel ---------- */
+  .logpanel{
+    background:#16110c;
+    color:#d9c8ae;
+    padding:18px 20px;
+    overflow-y:auto;
+    max-height:100vh;
+    position:sticky;
+    top:0;
+    align-self:start;
+    border-left:4px solid var(--roast);
+  }
+  .logpanel h2{
+    color:var(--gold);
+    font-size:.95rem;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin-bottom:4px;
+  }
+  .logpanel .sub{font-size:.72rem; color:#8a7c68; margin-bottom:14px; font-family:'Trebuchet MS', sans-serif;}
+  .logentry{
+    font-family:var(--mono);
+    font-size:.74rem;
+    border-bottom:1px solid #2a231a;
+    padding:8px 0;
+  }
+  .logentry .ev-name{color:#e8b567; font-weight:bold;}
+  .logentry .ev-time{color:#6b5f4f; float:right;}
+  .logentry .ev-params{color:#a9a292; white-space:pre-wrap; margin-top:3px;}
+  .logempty{font-size:.8rem; color:#6b5f4f; font-style:italic;}
+  .clearbtn{
+    background:none; border:1px solid #4a3f30; color:#8a7c68;
+    font-size:.7rem; padding:4px 10px; border-radius:3px; cursor:pointer;
+    margin-bottom:10px;
+  }
+  .clearbtn:hover{border-color:var(--gold); color:var(--gold);}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="top">
+    <div class="brand">KILO &amp; <span>BLOOM</span></div>
+    <nav class="mainnav" id="mainnav">
+      <button data-route="home">Home</button>
+      <button data-route="shop">Shop</button>
+      <button data-route="guides">Brew Guides</button>
+      <button data-route="search">Search</button>
+      <button data-route="contact">Contact</button>
+      <button data-route="downloads">Downloads</button>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ HOME ============ -->
+    <section class="page" id="page-home">
+      <p class="eyebrow">Small-batch coffee, roasted weekly</p>
+      <h1>Kilo &amp; Bloom Roastery</h1>
+      <p class="filler">This is a sample site built to practice Google Analytics 4's
+      Enhanced Measurement events. Click around — every page change, scroll,
+      outbound link, search, form, video play, and file download on this site
+      is designed to trigger a specific GA4 event. Watch the <strong>Event
+      Log</strong> panel on the right to see it happen live.</p>
+
+      <div class="card">
+        <h3>What this demo covers</h3>
+        <div class="grid-2">
+          <div>
+            <p class="filler"><strong>page_view</strong> — fires on first load and on every in-page route change (we update the URL hash and call <code>history</code>, same as a real SPA).</p>
+            <p class="filler"><strong>scroll</strong> — fires once you reach the bottom 90% of a page.</p>
+            <p class="filler"><strong>click</strong> (outbound) — fires when a link leaves this domain.</p>
+          </div>
+          <div>
+            <p class="filler"><strong>view_search_results</strong> — fires when a <code>?q=</code> parameter is present.</p>
+            <p class="filler"><strong>form_start / form_submit</strong> — fires on the Contact page.</p>
+            <p class="filler"><strong>video_start/progress/complete</strong> &amp; <strong>file_download</strong> — on Brew Guides and Downloads.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Try the outbound click event</h3>
+        <p class="filler">Any link to a domain other than this one counts as outbound.</p>
+        <div class="outbound-list">
+          <a href="https://www.google.com/search?q=specialty+coffee" target="_blank" rel="noopener">Search specialty coffee roasters on Google →</a>
+          <a href="https://github.com" target="_blank" rel="noopener">Our roast-log scripts on GitHub →</a>
+          <a href="https://en.wikipedia.org/wiki/Coffee_roasting" target="_blank" rel="noopener">Coffee roasting, on Wikipedia →</a>
+        </div>
+      </div>
+
+      <p class="filler">Scroll down to the bottom of this page to trigger the <strong>scroll</strong> event.</p>
+      <div class="card">
+        <h3>Our story, in brief</h3>
+        <p class="filler">Kilo &amp; Bloom started in a rented garage with one drum roaster
+        and a notebook full of temperature curves. Six years later we still roast in
+        small batches, twice a week, because coffee tastes best a few days off the roaster,
+        not a few months. Every bag lists the farm, the process, and the exact roast date.</p>
+        <p class="filler">We buy direct from three cooperatives — one in Yirgacheffe, one in
+        Huila, and one in the Ngozi highlands — and we publish the price we pay for green
+        coffee next to the price we charge for the bag. No secrets, just ratios.</p>
+        <p class="filler">This page keeps going a little further just so there's enough
+        height to actually scroll on a tall monitor. Keep going — you're almost at the
+        bottom, and that's exactly the point.</p>
+      </div>
+      <div class="scroll-end-marker" data-page="home"></div>
+    </section>
+
+    <!-- ============ SHOP ============ -->
+    <section class="page" id="page-shop">
+      <p class="eyebrow">Currently roasting</p>
+      <h1>Shop</h1>
+      <div class="card">
+        <div class="product"><span>Ethiopia Yirgacheffe — washed</span><span class="price">$19.00</span></div>
+        <div class="product"><span>Colombia Huila — honey process</span><span class="price">$18.00</span></div>
+        <div class="product"><span>Burundi Ngozi — natural</span><span class="price">$21.00</span></div>
+        <div class="product"><span>House Blend — decaf</span><span class="price">$17.00</span></div>
+      </div>
+      <p class="filler">Every bag ships within 48 hours of roasting. Subscriptions pause
+      or skip anytime — see the Contact page if you'd like to set one up.</p>
+      <div class="card">
+        <h3>Where our green coffee comes from</h3>
+        <p class="filler">Read more about our sourcing partners on their own sites:</p>
+        <div class="outbound-list">
+          <a href="https://www.perfectdailygrind.com" target="_blank" rel="noopener">Perfect Daily Grind — industry coverage →</a>
+          <a href="https://sca.coffee" target="_blank" rel="noopener">Specialty Coffee Association →</a>
+        </div>
+      </div>
+      <div class="scroll-end-marker" data-page="shop"></div>
+    </section>
+
+    <!-- ============ GUIDES (video) ============ -->
+    <section class="page" id="page-guides">
+      <p class="eyebrow">Video engagement demo</p>
+      <h1>Brew Guides</h1>
+      <p class="filler">This embed uses the YouTube IFrame API with <code>enablejsapi=1</code>,
+      exactly what GA4's Enhanced Measurement listens for. Play, reach 10/25/50/75/90%,
+      and finish the video to see <strong>video_start</strong>, <strong>video_progress</strong>,
+      and <strong>video_complete</strong> events fire in the log.</p>
+      <div class="card">
+        <div class="video-wrap">
+          <iframe id="ytplayer"
+            src="https://www.youtube.com/embed/M7lc1UVf-VE?enablejsapi=1"
+            title="Brew guide video" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        </div>
+      </div>
+      <div class="scroll-end-marker" data-page="guides"></div>
+    </section>
+
+    <!-- ============ SEARCH ============ -->
+    <section class="page" id="page-search">
+      <p class="eyebrow">Site search demo</p>
+      <h1>Search</h1>
+      <p class="filler">Type a term and search. This adds a <code>?q=</code> query
+      parameter to the URL — the same parameter GA4 looks for by default — which
+      triggers <strong>view_search_results</strong>.</p>
+      <div class="card">
+        <form id="search-form" autocomplete="off">
+          <label for="q">Search the site</label>
+          <input type="text" id="q" name="q" placeholder="e.g. decaf, Ethiopia, grinder">
+          <div style="margin-top:12px;"><button class="btn" type="submit">Search</button></div>
+        </form>
+      </div>
+      <div class="card" id="search-results" style="display:none;">
+        <h3 id="search-heading"></h3>
+        <div id="search-results-list"></div>
+      </div>
+      <div class="scroll-end-marker" data-page="search"></div>
+    </section>
+
+    <!-- ============ CONTACT (form) ============ -->
+    <section class="page" id="page-contact">
+      <p class="eyebrow">Form interaction demo</p>
+      <h1>Contact</h1>
+      <p class="filler">Focusing any field below fires <strong>form_start</strong> (once
+      per form, per page load); submitting fires <strong>form_submit</strong>.</p>
+      <div class="card">
+        <form id="contact-form">
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+          <label for="topic">Topic</label>
+          <select id="topic" name="topic">
+            <option>General question</option>
+            <option>Wholesale</option>
+            <option>Subscription</option>
+          </select>
+          <label for="message">Message</label>
+          <textarea id="message" name="message"></textarea>
+          <div style="margin-top:14px;"><input type="submit" value="Send message"></div>
+        </form>
+        <p id="contact-thanks" class="filler" style="display:none; color:var(--green); font-weight:bold;">
+          Thanks — that's a simulated send, nothing was actually emailed.</p>
+      </div>
+      <div class="scroll-end-marker" data-page="contact"></div>
+    </section>
+
+    <!-- ============ DOWNLOADS ============ -->
+    <section class="page" id="page-downloads">
+      <p class="eyebrow">File download demo</p>
+      <h1>Downloads</h1>
+      <p class="filler">GA4 auto-detects clicks on links pointing at common
+      document/archive/media file extensions (.pdf, .csv, .docx, .zip, etc.)
+      and fires <strong>file_download</strong>. The links below point at real
+      downloadable files generated in your browser.</p>
+      <div class="card downloads">
+        <a id="dl-pdf" download="brew-guide.pdf">brew-guide.pdf</a>
+        <a id="dl-csv" download="roast-log.csv">roast-log.csv</a>
+        <a id="dl-txt" download="wholesale-pricing.txt">wholesale-pricing.txt</a>
+      </div>
+      <div class="scroll-end-marker" data-page="downloads"></div>
+    </section>
+
+  </main>
+
+  <aside class="logpanel" id="logpanel">
+    <h2>GA4 Event Log</h2>
+    <div class="sub">Local simulation of Enhanced Measurement — mirrors what GA4 DebugView would show with a real Measurement ID connected.</div>
+    <button class="clearbtn" id="clear-log">Clear log</button>
+    <div id="log-entries">
+      <div class="logempty">No events yet. Navigate, scroll, click a link, search, submit the form, play the video, or download a file.</div>
+    </div>
+  </aside>
+
+  <footer class="bottom">
+    Kilo &amp; Bloom is a fictional demo site for practicing Google Analytics 4 Enhanced Measurement. Not a real store.
+  </footer>
+
+</div>
+
+<script>
+/* =============================================================================
+   MINI ROUTER — simulates a real multi-page site inside one HTML file.
+   Each call to navigate() pushes real history state and updates the URL hash,
+   which is exactly the kind of history-state change GA4's Enhanced
+   Measurement "Page changes based on browser history events" listens for.
+   ============================================================================= */
+const routes = ['home','shop','guides','search','contact','downloads'];
+const pageTitles = {
+  home:'Home', shop:'Shop', guides:'Brew Guides',
+  search:'Search', contact:'Contact', downloads:'Downloads'
+};
+
+function navigate(route, opts){
+  opts = opts || {};
+  if(routes.indexOf(route) === -1) route = 'home';
+
+  document.querySelectorAll('section.page').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById('page-' + route).classList.add('active');
+
+  document.querySelectorAll('#mainnav button').forEach(function(b){
+    b.classList.toggle('active', b.dataset.route === route);
+  });
+
+  const title = 'Kilo & Bloom — ' + pageTitles[route];
+  document.title = title;
+
+  if(!opts.skipHistory){
+    const url = '#' + route + (opts.query ? ('?' + opts.query) : '');
+    history.pushState({route: route}, title, url);
+  }
+
+  window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+
+  logEvent('page_view', {
+    page_title: title,
+    page_location: location.href,
+    page_referrer: opts.referrer || document.referrer || '(none)'
+  });
+
+  resetScrollTracking(route);
+}
+
+document.getElementById('mainnav').addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-route]');
+  if(!btn) return;
+  navigate(btn.dataset.route);
+});
+
+window.addEventListener('popstate', function(e){
+  const route = (e.state && e.state.route) || 'home';
+  navigate(route, {skipHistory:true});
+});
+
+/* =============================================================================
+   EVENT LOG PANEL
+   ============================================================================= */
+function logEvent(name, params){
+  // Mirror to the real GA4 dataLayer too, so if you swap in a real
+  // Measurement ID this keeps working unchanged.
+  if(typeof gtag === 'function'){ gtag('event', name, params || {}); }
+
+  const wrap = document.getElementById('log-entries');
+  const empty = wrap.querySelector('.logempty');
+  if(empty) empty.remove();
+
+  const entry = document.createElement('div');
+  entry.className = 'logentry';
+  const time = new Date().toLocaleTimeString();
+  const paramStr = params ? JSON.stringify(params, null, 2) : '';
+  entry.innerHTML = '<span class="ev-name">' + name + '</span>' +
+                     '<span class="ev-time">' + time + '</span>' +
+                     (paramStr ? '<div class="ev-params">' + paramStr.replace(/</g,'&lt;') + '</div>' : '');
+  wrap.prepend(entry);
+}
+
+document.getElementById('clear-log').addEventListener('click', function(){
+  document.getElementById('log-entries').innerHTML = '<div class="logempty">Log cleared. Keep interacting to see new events.</div>';
+});
+
+/* =============================================================================
+   SCROLL EVENT — fires once per page load, when the marker at the bottom
+   of the active page enters the viewport.
+   ============================================================================= */
+let scrollObserver = null;
+let scrollFiredFor = {};
+
+function resetScrollTracking(route){
+  if(scrollObserver) scrollObserver.disconnect();
+  const marker = document.querySelector('#page-' + route + ' .scroll-end-marker');
+  if(!marker) return;
+
+  scrollObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting && !scrollFiredFor[route]){
+        scrollFiredFor[route] = true;
+        logEvent('scroll', {
+          percent_scrolled: 90,
+          page_title: pageTitles[route]
+        });
+      }
+    });
+  }, {threshold: 0});
+
+  scrollObserver.observe(marker);
+}
+
+/* =============================================================================
+   OUTBOUND CLICKS — any <a> whose hostname differs from this page's hostname.
+   ============================================================================= */
+document.addEventListener('click', function(e){
+  const link = e.target.closest('a[href]');
+  if(!link) return;
+  let url;
+  try{ url = new URL(link.href, location.href); } catch(err){ return; }
+
+  const isOutbound = url.hostname && url.hostname !== location.hostname;
+  if(isOutbound){
+    logEvent('click', {
+      link_url: url.href,
+      link_domain: url.hostname,
+      outbound: true
+    });
+  }
+});
+
+/* =============================================================================
+   SITE SEARCH — view_search_results when a ?q= (or similar) param is present.
+   ============================================================================= */
+const SEARCH_PARAMS = ['q','s','search','query','keyword'];
+
+const catalog = [
+  {title:'Ethiopia Yirgacheffe', tag:'washed process, floral, bergamot'},
+  {title:'Colombia Huila', tag:'honey process, caramel, red apple'},
+  {title:'Burundi Ngozi', tag:'natural process, berry, wine-like'},
+  {title:'House Blend Decaf', tag:'swiss water process, chocolate, low acid'},
+  {title:'Pour-over grinder guide', tag:'brew guides, grind size chart'},
+  {title:'Wholesale pricing sheet', tag:'downloads, cafes and offices'}
+];
+
+document.getElementById('search-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  const term = document.getElementById('q').value.trim();
+  if(!term) return;
+  navigate('search', {query: 'q=' + encodeURIComponent(term), skipHistory:false});
+  runSearch(term);
+});
+
+function runSearch(term){
+  const results = catalog.filter(function(item){
+    const hay = (item.title + ' ' + item.tag).toLowerCase();
+    return hay.indexOf(term.toLowerCase()) !== -1;
+  });
+
+  document.getElementById('search-results').style.display = 'block';
+  document.getElementById('search-heading').textContent =
+    results.length + ' result' + (results.length === 1 ? '' : 's') + ' for "' + term + '"';
+
+  const list = document.getElementById('search-results-list');
+  list.innerHTML = results.length ? '' : '<p class="filler">No matches — try "decaf" or "Ethiopia".</p>';
+  results.forEach(function(r){
+    const div = document.createElement('div');
+    div.className = 'search-result';
+    div.innerHTML = '<strong>' + r.title + '</strong><div class="snippet">' + r.tag + '</div>';
+    list.appendChild(div);
+  });
+
+  logEvent('view_search_results', { search_term: term });
+}
+
+function checkSearchParamOnLoad(){
+  const params = new URLSearchParams(location.hash.split('?')[1] || '');
+  for(const key of SEARCH_PARAMS){
+    if(params.has(key)){
+      document.getElementById('q').value = params.get(key);
+      runSearch(params.get(key));
+      break;
+    }
+  }
+}
+
+/* =============================================================================
+   FORM INTERACTIONS — form_start on first focus, form_submit on submit.
+   ============================================================================= */
+(function(){
+  const form = document.getElementById('contact-form');
+  let started = false;
+
+  form.addEventListener('focusin', function(){
+    if(!started){
+      started = true;
+      logEvent('form_start', {form_id: 'contact-form'});
+    }
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    logEvent('form_submit', {form_id: 'contact-form'});
+    document.getElementById('contact-thanks').style.display = 'block';
+    form.reset();
+    started = false;
+  });
+})();
+
+/* =============================================================================
+   FILE DOWNLOADS — build small in-browser files so the links are real,
+   then log a file_download event on click (mirrors GA4's extension match).
+   ============================================================================= */
+(function(){
+  const files = {
+    'dl-pdf': {name:'brew-guide.pdf', type:'application/pdf', content:'%PDF-1.4\n% Sample placeholder PDF for demo purposes only.\n'},
+    'dl-csv': {name:'roast-log.csv', type:'text/csv', content:'date,origin,batch_size_kg,roast_level\n2026-07-14,Ethiopia Yirgacheffe,12,Light\n2026-07-15,Colombia Huila,10,Medium\n'},
+    'dl-txt': {name:'wholesale-pricing.txt', type:'text/plain', content:'Kilo & Bloom wholesale pricing (sample)\n5kg case: $85\n10kg case: $160\n'}
+  };
+
+  Object.keys(files).forEach(function(id){
+    const f = files[id];
+    const blob = new Blob([f.content], {type: f.type});
+    const url = URL.createObjectURL(blob);
+    const el = document.getElementById(id);
+    el.href = url;
+
+    el.addEventListener('click', function(){
+      logEvent('file_download', {
+        file_name: f.name,
+        file_extension: f.name.split('.').pop(),
+        link_url: f.name
+      });
+    });
+  });
+})();
+
+/* =============================================================================
+   VIDEO ENGAGEMENT — YouTube IFrame API: start / progress (10/25/50/75/90) / complete.
+   ============================================================================= */
+let ytPlayer = null;
+let videoMilestones = {};
+
+function onYouTubeIframeAPIReady(){
+  ytPlayer = new YT.Player('ytplayer', {
+    events: {
+      'onStateChange': onPlayerStateChange
+    }
+  });
+}
+(function loadYT(){
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.body.appendChild(tag);
+})();
+
+let videoProgressInterval = null;
+function onPlayerStateChange(e){
+  if(e.data === YT.PlayerState.PLAYING){
+    logEvent('video_start', {video_title: 'Brew guide video'});
+    videoProgressInterval = setInterval(checkVideoProgress, 1000);
+  }
+  if(e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED){
+    clearInterval(videoProgressInterval);
+  }
+  if(e.data === YT.PlayerState.ENDED){
+    logEvent('video_complete', {video_title: 'Brew guide video'});
+  }
+}
+
+function checkVideoProgress(){
+  if(!ytPlayer || typeof ytPlayer.getDuration !== 'function') return;
+  const duration = ytPlayer.getDuration();
+  const current = ytPlayer.getCurrentTime();
+  if(!duration) return;
+  const pct = Math.floor((current / duration) * 100);
+  [10,25,50,75,90].forEach(function(mark){
+    if(pct >= mark && !videoMilestones[mark]){
+      videoMilestones[mark] = true;
+      logEvent('video_progress', {video_title: 'Brew guide video', progress_percent: mark});
+    }
+  });
+}
+
+/* =============================================================================
+   INIT
+   ============================================================================= */
+window.addEventListener('DOMContentLoaded', function(){
+  const initialRoute = (location.hash.replace('#','').split('?')[0]) || 'home';
+  navigate(initialRoute, {skipHistory:true});
+  if(initialRoute === 'search') checkSearchParamOnLoad();
+});
+</script>
+
+</body>
+</html>
